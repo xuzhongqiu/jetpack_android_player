@@ -30,13 +30,13 @@ android {
     kotlinOptions {
         jvmTarget = '1.8'
     }
+    viewBinding{
+        enabled=true
+    }
 }
 
 dependencies {
-    implementation androidxLibs.core.ktx
-    implementation androidxLibs.appcompat
-    implementation androidxLibs.constraintlayout
-    implementation googleLibs.material
+    implementation androidxLibs.bundles.androidx
 
     testImplementation 'junit:junit:4.13.2'
     androidTestImplementation 'androidx.test.ext:junit:1.1.3'
