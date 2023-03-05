@@ -1,14 +1,15 @@
-package com.techme.jetpack_android_online.navigation
+package com.techme.jetpack.navigation
 
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import androidx.navigation.NavOptions
 import androidx.navigation.fragment.findNavController
+import com.techme.jetpack.plugin.runtime.NavDestination
 import com.techme.jetpack_android_online.R
 import com.techme.jetpack_android_online.databinding.LayoutFragmentUserBinding
 
+@NavDestination(type = NavDestination.NavType.Fragment, route = "user_fragment")
 class UserFragment : BaseFragment() {
     lateinit var userBinding: LayoutFragmentUserBinding
     override fun onCreateView(

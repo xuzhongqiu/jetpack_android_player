@@ -1,4 +1,4 @@
-package com.techme.jetpack_android_online.navigation
+package com.techme.jetpack.navigation
 
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -11,7 +11,7 @@ import com.techme.jetpack.plugin.runtime.NavDestination
 import com.techme.jetpack_android_online.R
 import com.techme.jetpack_android_online.databinding.LayoutFragmentHomeBinding
 
-@NavDestination(type = NavDestination.NavType.Fragment,route="home_fragment")
+@NavDestination(type = NavDestination.NavType.Fragment, route = "home_fragment", asStarter = true)
 class HomeFragment : BaseFragment() {
     lateinit var homeBinding: LayoutFragmentHomeBinding
     override fun onCreateView(
@@ -30,7 +30,9 @@ class HomeFragment : BaseFragment() {
         homeBinding.navigateToCategoryFragment.setOnClickListener {
             // 对于fragment 类型的路由节点，在 navigate 跳转的时候  使用的fragmentTransaction#replace
             if (flag) {
-                navController.navigate(R.id.category_fragment)
+                navController.navigateTo(
+                    "category_fragment", null, NavOptions.Builder().setRestoreState(true).build()
+                )
                 flag = true
             } else {
                 navController.navigate(

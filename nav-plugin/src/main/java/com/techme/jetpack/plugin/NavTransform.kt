@@ -36,6 +36,7 @@ class NavTransform(private val project: Project) : Transform() {
 
         private const val KEY_ROUTE = "route"
         private const val KEY_TYPE = "type"
+        private const val KEY_STARTER = "asStarter"
 
         private const val NAV_RUNTIME_PKG_NAME: String = "com.techme.jetpack.plugin.runtime"
         private const val NAV_RUNTIME_REGISTRY_CLASS_NAME: String = "NavRegistry"
@@ -64,6 +65,7 @@ class NavTransform(private val project: Project) : Transform() {
         super.transform(transformInvocation)
         val inputs = transformInvocation?.inputs ?: return
         val outputProvider = transformInvocation.outputProvider
+        outputProvider.deleteAll()
         inputs.forEach {
             //1. 对inputs -->directory-->class 文件进行遍历
             //2 .对inputs -->jar-->class 文件进行遍历
@@ -113,9 +115,10 @@ class NavTransform(private val project: Project) : Transform() {
         navDatas.forEach {
             statements.append(
                 String.format(
-                    "navList.add(NavData(\"%s\",\"%s\",%s))",
+                    "navList.add(NavData(\"%s\",\"%s\",%s,%s))",
                     it.route,
                     it.className,
+                    it.asStarter,
                     it.type
                 )
             )
@@ -203,11 +206,14 @@ class NavTransform(private val project: Project) : Transform() {
 
                 val annotationVisitor = object : AnnotationNode(Opcodes.ASM9, "NavDestination") {
                     var route = ""
+                    var asStarter = false
                     var type = NavDestination.NavType.None
                     override fun visit(name: String?, value: Any?) {
                         super.visit(name, value)
                         if (name == KEY_ROUTE) {
                             route = value as String
+                        } else if (name == KEY_STARTER) {
+                            asStarter = value as Boolean
                         }
                     }
 
@@ -223,7 +229,8 @@ class NavTransform(private val project: Project) : Transform() {
 
                     override fun visitEnd() {
                         super.visitEnd()
-                        val navData = NavData(route, classReader.className.replace("/", "."), type)
+                        val navData =
+                            NavData(route, classReader.className.replace("/", "."), asStarter, type)
                         navDatas.add(navData)
                     }
                 }

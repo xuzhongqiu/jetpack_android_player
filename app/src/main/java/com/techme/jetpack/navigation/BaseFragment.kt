@@ -1,4 +1,4 @@
-package com.techme.jetpack_android_online.navigation
+package com.techme.jetpack.navigation
 
 import android.os.Bundle
 import android.util.Log
