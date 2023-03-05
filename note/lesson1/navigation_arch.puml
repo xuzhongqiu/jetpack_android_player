@@ -1,0 +1,118 @@
+@startuml
+'https://plantuml.com/class-diagram
+class NavHostFragment{
+  app:defaultNavHost
+  app:navGraph
+  navController:NavController
+}
+
+class NavController{
+  navInflater: NavInflater // xml资源文件加载器
+  navGraph:NavGraph // xml资源解析生成的APP路由表
+  mNavigatorProvider:NavigatorProvider // 路由导航管理者
+  backQueue: ArrayDeque<NavBackStackEntry> // 路由回退栈
+  backStackStates: MutableMapOf<String, ArrayDeque<NavBackStackEntryState>> // 回退栈页面状态临时保存栈
+
+
+  fun setGraph(graphResId: Int) // 设置路由表资源文件Id并开始解析
+  open fun navigate(resId: Int)
+  fun navigate( @IdRes resId: Int,args: Bundle?,navOptions: NavOptions?,navigatorExtras: Navigator.Extras?)
+
+  fun popBackStack(): Boolean
+  fun popBackStack(@IdRes destinationId: Int, inclusive: Boolean): Boolean
+  popBackStack(@IdRes destinationId: Int,inclusive: Boolean,saveState: Boolean): Boolean
+
+  fun navigateUp(): Boolean
+  fun clearBackStack(@IdRes destinationId: Int): Boolean
+}
+
+
+class NavigatorProvider{
+  val navigators: MutableMap<String, Navigator<out NavDestination>>
+
+  fun addNavigator(navigator: Navigator<out NavDestination>)
+  fun <T : Navigator<*>> getNavigator(name: String): T
+}
+
+class Navigator<D extends NavDestination>{
+  public annotation class Name(val value: String)
+  abstract fun createDestination(): D
+  fun navigate()
+  fun popBackStack()
+  fun onLaunchSingleTop()
+}
+
+ class NavGraphNavigator extends Navigator{
+     fun createDestination(): NavGraph
+     fun navigate()
+ }
+
+ class FragmentNavigator extends Navigator{
+      fun createDestination(): NavDestination
+      fun navigate()
+ }
+
+ class ActivityNavigator extends Navigator{
+       fun createDestination(): NavDestination
+       fun navigate()
+ }
+
+ class DialogFragmentNavigator extends Navigator{
+        fun createDestination(): NavDestination
+        fun navigate()
+  }
+
+class NavGraph{
+  val nodes: SparseArrayCompat<NavDestination>
+  private var startDestId = 0
+
+  fun addDestination(node: NavDestination)
+  fun findNode(@IdRes resId: Int): NavDestination?
+}
+
+class FragmentDestination extends NavDestination{
+  fun setClassName(className: String)
+}
+class ActivityDestination extends NavDestination{
+  fun setIntent(intent: Intent?)
+  fun setTargetPackage(packageName: String?)
+  fun setAction(action: String?)
+}
+
+class DialogDestination extends NavDestination{
+  fun setClassName(className: String)
+}
+
+abstract class NavDestination{
+  val navigatorName: String
+  var parent: NavGraph?
+  var id: Int
+  val arguments: MutableMap<String, NavArgument>
+  val actions: SparseArrayCompat<NavAction>
+  val deepLinks: MutableListOf<NavDeepLink>
+}
+
+NavHostFragment-->NavController
+NavController-->NavigatorProvider
+NavController-->NavGraph
+NavGraph-->NavDestination
+NavDestination<|-- NavGraph
+
+NavigatorProvider-->Navigator
+
+note left of NavHostFragment: 宿主\n所有的fragment页面都嵌套在内
+note left of NavController: 提供导航和回退能力
+note left of Navigator: 导航器\n子类必须复写createDestination和navigate方法
+note left of NavigatorProvider: 各种导航器的提供者\n实际上就是个HashMap
+
+note bottom of NavGraphNavigator: 专门用来启动路由表的startDestination首页的导航器
+note bottom of FragmentNavigator: 专门用来启动，回退Fragment页面的导航器
+note bottom of ActivityNavigator: 专门用来启动，回退Activity页面的导航器
+note bottom of DialogFragmentNavigator: 专门用来启动，回退DialogFragment的导航器
+note right of NavGraph: 路由表对象\nnavigation.xml资源文件解析生成\n记录APP所有路由节点
+
+note bottom of FragmentDestination: Fragment路由节点
+note bottom of ActivityDestination: Activity路由节点
+note bottom of DialogDestination: DialogFragment路由节点
+note  right of NavDestination: 路由节点\n代表一个个页面
+@enduml
